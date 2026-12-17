@@ -66,13 +66,14 @@ func (c *aesSIVCMAC) Seal(dst, nonce, plaintext, additionalData []byte) []byte {
 	if n := len(nonce); n != 0 && n != c.NonceSize() {
 		panic("siv: incorrect nonce length given to AES-SIV-CMAC")
 	}
-	ret := append(dst, make([]byte, c.Overhead()+len(plaintext))...)
-	out := ret[len(dst):]
+	head := len(dst)
+	dst = append(dst, make([]byte, c.Overhead()+len(plaintext))...)
+	out := dst[head:]
 	siv := s2v(additionalData, nonce, plaintext, c.mac)
 	copy(out, siv[:])
 	iv := sivToIV(siv)
 	ctrXOR(c.block, iv, out[len(siv):], plaintext)
-	return ret
+	return dst
 }
 
 func (c *aesSIVCMAC) Open(dst, nonce, ciphertext, additionalData []byte) ([]byte, error) {
@@ -86,8 +87,9 @@ func (c *aesSIVCMAC) Open(dst, nonce, ciphertext, additionalData []byte) ([]byte
 	copy(tag[:], ciphertext[:16])
 	ciphertext = ciphertext[16:]
 
-	ret := append(dst, make([]byte, len(ciphertext))...)
-	plaintext := ret[len(dst):]
+	head := len(dst)
+	dst = append(dst, make([]byte, len(ciphertext))...)
+	plaintext := dst[head:]
 
 	iv := sivToIV(tag)
 	ctrXOR(c.block, iv, plaintext, ciphertext)
@@ -97,9 +99,9 @@ func (c *aesSIVCMAC) Open(dst, nonce, ciphertext, additionalData []byte) ([]byte
 		for i := range plaintext {
 			plaintext[i] = 0
 		}
-		return dst, errOpen
+		return dst[:head], errOpen
 	}
-	return ret, nil
+	return dst, nil
 }
 
 // s2v implements the S2V pseudo-random function from RFC 5297 §2.4.

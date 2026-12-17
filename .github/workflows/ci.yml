@@ -14,4 +14,7 @@ concurrency:
 
 jobs:
   go:
-    uses: kyanitecomputer/.github/.github/workflows/go.yml@c459d9a16bf1f285f3ab6ded32b3897e22a9d4a1 # main
+    uses: kyanitecomputer/.github/.github/workflows/go.yml@e750e9ffcf402fa691df0c1784189c4573c29d61 # main
+    with:
+      commentcheck: true
+      lint: true
